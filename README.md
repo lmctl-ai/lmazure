@@ -76,7 +76,7 @@ scripts/build-native.sh
 PATH="$PWD/artifacts/native:$PATH" LMAZURE_LMSCRIPT=lmscript python3 scripts/test-examples.py
 ```
 
-Building requires the pinned .NET 10.0.402 SDK and Python 3. Linux also needs clang, CMake, OpenSSL and zlib development archives. Release executables need no .NET installation. Linux requires glibc 2.35 or newer; OpenSSL, zlib and compiler runtimes are static.
+Building requires the pinned .NET 10.0.404 SDK and Python 3. Linux also needs clang, CMake, OpenSSL and zlib development archives. Release executables need no .NET installation. Linux requires glibc 2.35 or newer; OpenSSL, zlib and compiler runtimes are static.
 
 See [the package-by-package NativeAOT checks](docs/AOT.md) and [the user-run live test](docs/LIVE_TESTING.md).
 

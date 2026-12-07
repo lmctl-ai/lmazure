@@ -21,12 +21,12 @@
       "contentHash": "n6WL9zIvfNBQgUbjYugJBhf0fttdIScK89mSNVvF1iKKHvZleN0Y7V+u4e3K38D64PwHTTwEtqVzn8/3nvHTEg=="
     },
     "Microsoft.DotNet.ILCompiler": {
-      "resolved": "10.0.13",
-      "contentHash": "MnT222WlxhelguLZTQx9soBHKW7TeY6A9YUwVaprjUd+ARlhLAkfsXGFNX9w6kRq89/yxUcAQ/lzvmgndSFfOw=="
+      "resolved": "10.0.15",
+      "contentHash": "MjeBT/P5YgUuXfwSbI3ms+F5DkQ2+ilynoHE2jA/Kto//MaE/wtP5EveCAL8abpxFGw9tlHNTAV1j60Wh1oLqg=="
     },
     "Microsoft.NET.ILLink.Tasks": {
-      "resolved": "10.0.13",
-      "contentHash": "40yrBMsLEcjixBR4G+FiUaBPvxXIPSKJ2OgSrbOZcmSDBda4Sb0k7BWrfDpIvn3IvvDzwOL/tEPa6gDQfh6aRw=="
+      "resolved": "10.0.15",
+      "contentHash": "u0WnRcZgBZYHlVFpbe/3Adpmb9rmNJ8/fmEwqc/xjB7fFppq+gfaLJd3Sdaw+J02zV0eP/T9dneQ3Dv5jWw6bw=="
     },
     "Apache.Arrow": {
       "resolved": "22.1.0",
@@ -106,6 +106,6 @@
     "zlib": "Ubuntu22.04 zlib1.2.11 static development archive",
     "baseline_glibc": "2.35 dynamic only"
   },
-  "sdk": "10.0.402",
-  "runtime": "10.0.13"
+  "sdk": "10.0.404",
+  "runtime": "10.0.15"
 }

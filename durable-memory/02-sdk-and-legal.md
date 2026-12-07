@@ -1,6 +1,7 @@
 # SDK pins and legal inventory
 
-`global.json` pins .NET SDK **10.0.402**, with roll-forward disabled.
+`global.json` pins .NET SDK **10.0.404** (runtime and ILCompiler 10.0.15; 10.0.402 shipped ILCompiler
+10.0.13, flagged by GHSA-p3jp-9v83-76w9), with roll-forward disabled.
 `src/LmAzure/LmAzure.csproj` targets net10.0; `packages.lock.json` is restored in
 locked mode. Azure package pins (all MIT):
 

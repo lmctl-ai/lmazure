@@ -1,6 +1,6 @@
 # Azure SDK NativeAOT compatibility
 
-The host targets .NET 10 and pins SDK 10.0.402 in global.json. The independent
+The host targets .NET 10 and pins SDK 10.0.404 in global.json. The independent
 lmcode-csharp source pin is recorded in sdk.lock; its .NET 8 source API is
 compiled into this host without reflection or dynamic code generation.
 
