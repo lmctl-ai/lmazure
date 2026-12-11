@@ -14,9 +14,10 @@ locked mode. Azure package pins (all MIT):
 | Azure.Storage.Queues | 12.28.1 |
 
 `sdk.lock` pins `lmcode-go` commit `2027887521b3d34a44e67849070bf7e39df11b1d`, and
-`csharp-sdk.lock` pins `lmcode-csharp` commit `931e0edc73bf732fa8cb67316fee2acea764cc8a`.
-Do not move it to 3c575d2 or later without porting `Program.cs`: those SDK sources no longer
-define `LmCode.Reports` (`ReportError`/`ReportOk`), which broke every CI build.
+`csharp-sdk.lock` pins `lmcode-csharp` commit `3c575d2dd9132010efdbe959b5716e6c2fab1811`.
+The host reports through the SDK's framed invocation protocol (`InvocationResults`,
+`ResultFrames`: one `LMCODE_RETURN_BEGIN/END` frame per run, exit 2/3/4), so lmscript
+`_lmcode_` / `run_lmcode` can drive it. The old `Reports` JSON and `_dsl_`/`savedsl` are gone.
 `scripts/sync-sdk.py --ensure` verifies its archive/source hashes and the local VM
 allocation-checkpoint patch. SDK sources compile directly into the host; no
 separate lmcode managed assembly or .NET runtime installation is needed by users.

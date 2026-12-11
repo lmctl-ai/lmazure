@@ -46,7 +46,7 @@ with tempfile.TemporaryDirectory(prefix='lmazure-invalid-') as d:
     path=Path(d)/'corrupt.dslb';path.write_bytes(b'not-bytecode-with-private-secret')
     p=run('--lmcode',str(path),code=3)
     assert 'private-secret' not in p.stdout+p.stderr
-    assert json.loads(p.stdout)['phase']=='load'
+    assert json.loads(p.stdout.splitlines()[1])['phase']=='load' and p.stdout.splitlines()[0]=='LMCODE_RETURN_BEGIN'
     run('--lmcode',str(Path(d)/'missing.dslb'),code=3)
 # Simulator mode is opt-in and cannot send requests outside literal IPv4 loopback.
 for endpoint in ['https://management.azure.com', 'http://example.com', 'http://127.0.0.1.evil.test',

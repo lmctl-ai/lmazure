@@ -14,6 +14,10 @@ compiler=os.environ.get('LMAZURE_LMSCRIPT') or shutil.which('lmscript')
 assert compiler,'lmscript compiler required'
 env={**os.environ,'LMAZURE_LIVE':'0','LMAZURE_ALLOW_WRITES':'0','PATH':str(Path(binary).parent)+os.pathsep+os.environ['PATH']}
 checks=0
+def frame_json(text):
+    lines=text.splitlines()
+    assert lines[0]=='LMCODE_RETURN_BEGIN' and lines[-1]=='LMCODE_RETURN_END' and len(lines)==3,text
+    return lines[1]
 # run_lmcode only hands a program to a host; this stand-in host keeps the bytecode for the later timed runs.
 SAVE_HOST='import shutil,sys\nshutil.copyfile(sys.argv[1],sys.argv[2])\nsys.stdout.buffer.write(b"LMCODE_RETURN_BEGIN\\n{\\"ok\\":true,\\"result\\":null}\\nLMCODE_RETURN_END\\n")\n'
 with tempfile.TemporaryDirectory(prefix='lmazure-dsl-') as directory:
@@ -33,7 +37,7 @@ with tempfile.TemporaryDirectory(prefix='lmazure-dsl-') as directory:
             args=['bash','-c','ulimit -v 6291456; exec "$@"','_',*args]
         p=subprocess.run(args,cwd=d,env={**env,**({'LMAZURE_MAX_MEMORY_MB':memory} if memory else {})},capture_output=True,text=True,timeout=90)
         assert p.returncode==code,(path.name,p.returncode,p.stdout,p.stderr)
-        report=json.loads(p.stdout)
+        report=json.loads(frame_json(p.stdout))
         assert report['ok']==(code==0),report
         checks+=1
         return p

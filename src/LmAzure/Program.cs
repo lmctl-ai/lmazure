@@ -42,30 +42,54 @@ public static class EntryPoint
                 Console.WriteLine($"lmazure fake-transport checks: {checks} passed"); return 0;
             }
             if (args.Length > 0 && args[0] == "--simulator") return SimulatorCommand.Run(args[1..]);
-            if (args is ["--lmcode", var path]) return Run(path,false);
-            if (args is ["--lmcode", "--dry-run", var dryPath]) return Run(dryPath,true);
+            if (args.Length >= 2 && args[0] == "--lmcode" && args[1] != "--dry-run") return Run(args[1..],false);
+            if (args.Length >= 3 && args[0] == "--lmcode" && args[1] == "--dry-run") return Run(args[2..],true);
             if (args is ["--inventory", var kind]) { using var s=AzureSession.Mock(); var table=s.Inventory(kind); RuntimeBudget.Check(); Console.Write(table.CsvString()); return 0; }
             if (args is ["--live", "--inventory", var liveKind]) { using var s=AzureSession.Live(); var table=s.Inventory(liveKind); RuntimeBudget.Check(); Console.Write(table.CsvString()); return 0; }
             Console.Error.WriteLine("invalid arguments; use --help"); return 2;
         }
         catch (ArgumentException) { Console.Error.WriteLine("invalid configuration; LMAZURE_MAX_MEMORY_MB must be a positive whole number of MiB"); return 2; }
-        catch (OutOfMemoryException) { Console.Error.WriteLine("LMAZURE_MAX_MEMORY_MB memory budget exceeded"); return Reports.ReportError("run",Error.Host("LMAZURE_MAX_MEMORY_MB memory budget exceeded")); }
-        catch (Error e) { if(e.Message.Contains("LMAZURE_MAX_MEMORY_MB",StringComparison.Ordinal)) Console.Error.WriteLine("LMAZURE_MAX_MEMORY_MB memory budget exceeded"); return Reports.ReportError("run",e); }
-        catch (Exception) { return Reports.ReportError("run",Error.Host("Azure operation failed; diagnostics suppressed to protect credentials")); }
+        catch (OutOfMemoryException) { Console.Error.WriteLine("LMAZURE_MAX_MEMORY_MB memory budget exceeded"); return Report("run",Error.Host("LMAZURE_MAX_MEMORY_MB memory budget exceeded")); }
+        catch (Error e) { if(e.Message.Contains("LMAZURE_MAX_MEMORY_MB",StringComparison.Ordinal)) Console.Error.WriteLine("LMAZURE_MAX_MEMORY_MB memory budget exceeded"); return Report("run",e); }
+        catch (Exception) { return Report("run",Error.Host("Azure operation failed; diagnostics suppressed to protect credentials")); }
     }
 
-    private static int Run(string path,bool dry)
+    // One terminal LMCODE_RETURN frame per invocation; exit 2/3/4 follow the phase.
+    private static int Report(string phase,Error e) => ResultFrames.FailureFrame(Console.OpenStandardOutput(),e.Code=="APP_FAIL"?"app":phase,e);
+
+    private static int Run(string[] paths,bool dry)
     {
+        var output=Console.OpenStandardOutput();
+        InvocationResults results;
+        try
+        {
+            if(dry)
+            {
+                var files=paths.Select(Path.GetFullPath).ToArray();
+                var parts=string.Join(",",files.Select((f,i)=>"{\"index\":"+i+",\"file\":"+System.Text.Json.JsonSerializer.Serialize(f)+"}"));
+                results=InvocationResults.FromMetadata("{\"version\":1,\"mode\":\""+(files.Length>1?"builder":"single")+"\",\"dry\":true,\"parts\":["+parts+"]}",files);
+            }
+            else results=InvocationResults.FromCommand(paths);
+        }
+        catch(Error e) { return ResultFrames.FailureFrame(output,"cli",e); }
         var registry=Host.CreateRegistry();
-        VmProgram program;
-        try { var info=new FileInfo(path); if(info.Length>16*1024*1024) throw Error.Host("bytecode exceeds 16 MiB"); program=VmProgram.Load(File.ReadAllBytes(path),Host.Schema,registry); }
-        catch(Error e) { return Reports.ReportError("load",e); }
-        catch(Exception) { return Reports.ReportError("load",new Error("LOAD_BAD_BYTECODE","cannot read bytecode")); }
-        if(dry) return Reports.ReportOk("null");
-        var context=new Context();
-        try { RuntimeBudget.Reset(); program.Run(context,registry); }
-        finally { Host.Dispose(context); }
-        return Reports.ReportOk("null");
+        var contract=ResultContract.FromSchema(Encoding.UTF8.GetString(Host.Schema));
+        foreach(var part in results.Registrations)
+        {
+            VmProgram program;
+            try { var info=new FileInfo(part.File); if(info.Length>16*1024*1024) throw Error.Host("bytecode exceeds 16 MiB"); program=VmProgram.Load(File.ReadAllBytes(part.File),Host.Schema,registry); }
+            catch(Error e) { return Report("load",e); }
+            catch(Exception) { return Report("load",new Error("LOAD_BAD_BYTECODE","cannot read bytecode")); }
+            var context=new Context();
+            try
+            {
+                results.Select(part.Index,registry,context,contract);
+                RuntimeBudget.Reset(); program.Run(context,registry);
+                results.Complete(part.Index);
+            }
+            finally { Host.Dispose(context); }
+        }
+        return results.WriteFrame(output);
     }
 
     private const string Usage="""
