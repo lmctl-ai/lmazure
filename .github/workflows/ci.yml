@@ -3,6 +3,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      release:
+        description: 'Publish a release (main only; default false)'
+        type: boolean
+        default: false
 permissions:
   # No Azure OIDC, login action, or Azure credentials are permitted in CI.
   contents: read
@@ -25,8 +30,11 @@ jobs:
       - name: Verify release version contract
         run: python3 scripts/test-release-version.py
       - id: version
+        env:
+          RELEASE_INPUT: ${{ inputs.release }}
         run: |
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]]; then
+          # A push never publishes: releasing needs an explicit manual dispatch on main with release=true.
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REF" == refs/heads/main && "$RELEASE_INPUT" == true ]]; then
             version="$(scripts/derive-release-version.sh "$GITHUB_RUN_NUMBER")"
             release=true
           else
