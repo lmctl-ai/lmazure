@@ -29,14 +29,14 @@ def native_source(name,live=False):
  # PATH is authoritative for reproducible local/source builds.
  source=source.replace(' install="github:lmctl-ai/lmazure@latest"','')
  if not live:return source
- match=re.search(r'(?:let\s+)?(\w+)\s*=\s*_dsl_[^;]*;\n(.*?)^end _dsl_',source,re.M|re.S)
+ match=re.search(r'(?:let\s+)?(\w+)\s*=\s*_lmcode_[^;]*;\n(.*?)^end _lmcode_',source,re.M|re.S)
  if not match:raise ComparisonFailure('native provider block not found')
  body=match[2].replace('mock()','live()')
  expected=3 if BY_NAME[name]['ledger_mode']=='budget' else 0
- return 'mkdir("build");mkdir("data");mkdir("evidence");\n'+match[1]+' = _dsl_ cli="lmazure";\n'+body+'end _dsl_\nsavedsl('+match[1]+',"build/native-live.dslb");\nr = system ${dsl_cli('+match[1]+')} --lmcode build/native-live.dslb;\nassert(r.code == '+str(expected)+');\n'
+ return 'mkdir("build");mkdir("data");mkdir("evidence");\n'+match[1]+' = _lmcode_ cli="lmazure";\n'+body+'end _lmcode_\nr = run_lmcode('+match[1]+');\nassert(r.ok == '+('true' if expected==0 else 'false')+');\n'
 
 def common_inventory(name,directory):
- source=(ROOT/'examples'/(name+'.lms')).read_text().split('end _dsl_',1)[0]
+ source=(ROOT/'examples'/(name+'.lms')).read_text().split('end _lmcode_',1)[0]
  files=re.findall(r'\.csv\("([^"]+)"\)',source)
  if not files:return []
  path=directory/files[0]

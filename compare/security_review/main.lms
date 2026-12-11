@@ -51,8 +51,7 @@ if(initialized) {
  }
 }
 end _lmcode_
-savedsl(p,"build/lmcloud_security_review/apply.dslb");
-let applied = system(concat(dsl_cli(p),["--lmcode","build/lmcloud_security_review/apply.dslb"]),180000);
+let applied = run_lmcode(p);
 # Cleanup is launched even when the create VM returned an error or apply returned false.
 c = _lmcode_ cli="lmcloud" install="github:lmctl-ai/lmcloud@v0.1.9";
 let dir = ${dir};
@@ -63,15 +62,14 @@ file_write("build/lmcloud_security_review/after-destroy.txt",remaining);
 let after = tofu.show_state(dir);
 file_write("build/lmcloud_security_review/private-after-state.json",after);
 end _lmcode_
-savedsl(c,"build/lmcloud_security_review/cleanup.dslb");
-let cleaned = system(concat(dsl_cli(c),["--lmcode","build/lmcloud_security_review/cleanup.dslb"]),180000);
+let cleaned = run_lmcode(c);
 let init_ok = file_exists("build/lmcloud_security_review/init.ok") && trim(read_file("build/lmcloud_security_review/init.ok")) == "true";
 let apply_ok = file_exists("build/lmcloud_security_review/apply.ok") && trim(read_file("build/lmcloud_security_review/apply.ok")) == "true";
 let destroy_ok = file_exists("build/lmcloud_security_review/destroy.ok") && trim(read_file("build/lmcloud_security_review/destroy.ok")) == "true";
 let state_text = file_exists("build/lmcloud_security_review/after-destroy.txt") ? trim(read_file("build/lmcloud_security_review/after-destroy.txt")) : "unknown";
 let output = file_exists("build/lmcloud_security_review/outputs.json") ? json_parse(read_file("build/lmcloud_security_review/outputs.json")) : null;
 write_file("build/lmcloud_security_review/result.json",json_stringify({mode:mode,requested_provider:"azurerm",executed_provider:mode=="offline"?"builtin_fixture":"azurerm",admitted:true,init_ok:init_ok,apply_ok:apply_ok,destroy_ok:destroy_ok,state_addresses:state_text,outputs:output},2));
-assert(applied.code==0 && cleaned.code==0 && init_ok && apply_ok && destroy_ok && state_text=="", "comparison lifecycle failed; private workspace retained");
+assert(applied.ok && cleaned.ok && init_ok && apply_ok && destroy_ok && state_text=="", "comparison lifecycle failed; private workspace retained");
 println("lmcloud comparison complete: security_review; mode="+mode);
 }
 println("estimated cost: $0.00");

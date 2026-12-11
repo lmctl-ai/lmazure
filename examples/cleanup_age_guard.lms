@@ -1,6 +1,6 @@
 # Mock-only owned lifecycle: Age guard; no Azure calls.
 mkdir("images"); mkdir("data"); mkdir("build");
-let azure = _dsl_ cli="lmazure" install="github:lmctl-ai/lmazure@latest";
+let azure = _lmcode_ cli="lmazure" install="github:lmctl-ai/lmazure@latest";
 let s = mock();
 let run = s.begin_run("build/cleanup_age_guard.ledger.json");
 run.cost_cap(0.05);
@@ -13,10 +13,9 @@ aged.csv("data/cleanup_age_guard_age.csv");
 
 run.cleanup();
 run.cost_report("data/cleanup_age_guard_cost_evidence.json");
-end _dsl_
-savedsl(azure, "build/cleanup_age_guard.dslb");
-r0 = system ${dsl_cli(azure)} --lmcode build/cleanup_age_guard.dslb;
-assert(r0.code == 0);
+end _lmcode_
+r0 = run_lmcode(azure);
+assert(r0.ok);
 let age_rows = csv_parse(read_file("data/cleanup_age_guard_age.csv"), false);
 assert(age_rows.len() == 1);
 let cost_report = json_parse(read_file("data/cleanup_age_guard_cost_evidence.json"));
@@ -37,11 +36,11 @@ assert(puts+gets+deletes==request_count);
 let money = split(cost_text,"$")[1];
 let reserve = getnum(cost_report,"reserved_cost_usd");
 let outcome = "Cleanup complete";
-if(r0.code==3) { outcome="Create rejected before HTTP"; }
+if(!r0.ok) { outcome="Create rejected before HTTP"; }
 let outcome_text = outcome + "; values are read from this run ledger";
 let candidates = csv_parse(read_file("data/cleanup_age_guard_age.csv"),false).len()-1;
 assert(candidates==0);
-p = _dsl_ cli="lmdraw" install="github:lmctl-ai/lmdraw@latest";
+p = _lmcode_ cli="lmdraw" install="github:lmctl-ai/lmdraw@latest";
 scene.canvas(900,560,"#0f1720");
 scene.text(30.0,44.0,27.0,"Cleanup Age Guard","#f4f7fb");
 scene.text(30.0,76.0,15.0,${outcome_text},"#a9bdcd");
@@ -60,9 +59,8 @@ scene.text(630.0,288.0,15.0,"Reserved after: ${reserve}","#bcd6e8");
 scene.text(30.0,423.0,14.0,"Sweep result rows: ${candidates}; remaining owned resources: ${remaining}. No subscription scan deletion.","#a9bdcd");
 scene.text(30.0,477.0,14.0,"Fake transports only; price-table estimates have not been measured live.","#a9bdcd");
 scene.render_png("images/cleanup_age_guard.png",900,560,1);
-end _dsl_
-savedsl(p,"build/cleanup_age_guard_visual.dslb");
-r = system ${dsl_cli(p)} --lmcode build/cleanup_age_guard_visual.dslb;
-assert(r.code==0);
+end _lmcode_
+r = run_lmcode(p);
+assert(r.ok);
 println("wrote images/cleanup_age_guard.png");
 println(getstr(cost_report, "estimated_cost_text"));

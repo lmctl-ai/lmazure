@@ -42,7 +42,7 @@ All 72 examples also have self-contained [lmcloud/OpenTofu equivalents](compare/
 
 ## Host API
 
-Bind lmazure from lmscript with `_dsl_ cli="lmazure" install="github:lmctl-ai/lmazure@latest"`. The default path is `mock()`:
+Bind lmazure from lmscript with `_lmcode_ cli="lmazure" install="github:lmctl-ai/lmazure@latest"`. The default path is `mock()`:
 
 | API | Purpose |
 | --- | --- |

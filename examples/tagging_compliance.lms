@@ -1,14 +1,13 @@
 # Mock-only Azure tagging compliance review.
 mkdir("images"); mkdir("data"); mkdir("build");
-azure = _dsl_ cli="lmazure" install="github:lmctl-ai/lmazure@latest";
+azure = _lmcode_ cli="lmazure" install="github:lmctl-ai/lmazure@latest";
 let s = mock();
 let t = s.inventory("resources");
 t.csv("data/tagging_compliance.csv");
 s.readonly_cost_report("data/tagging_compliance_cost_evidence.json");
-end _dsl_
-savedsl(azure, "build/tagging_compliance.dslb");
-r = system ${dsl_cli(azure)} --lmcode build/tagging_compliance.dslb;
-assert(r.code == 0);
+end _lmcode_
+r = run_lmcode(azure);
+assert(r.ok);
 let rows = csv_parse(read_file("data/tagging_compliance.csv"), false);
 assert(rows[0].len() == 10);
 let cost_report = json_parse(read_file("data/tagging_compliance_cost_evidence.json"));
@@ -28,13 +27,12 @@ write_file("data/tagging_compliance_derived.csv", "tag coverage,count\ntagged," 
 assert(tagged + untagged == 24);
 assert(tagged == 16);
 assert(untagged == 8);
-p = _dsl_ cli="lmplot" install="github:lmctl-ai/lmplot@latest";
+p = _lmcode_ cli="lmplot" install="github:lmctl-ai/lmplot@latest";
 plot.png("images/tagging_compliance.png", 900, 560);
 plot.cmd("set title 'MOCK tagging compliance review'; set xlabel 'Tag coverage'; set ylabel 'Resources'; set key outside top center horizontal; set yrange [0:*]; set style data histograms; set style fill solid 0.8; set datafile separator ','; plot 'data/tagging_compliance_derived.csv' every ::1 using 2:xtic(1) title 'mock resources'");
 plot.close();
-end _dsl_
-savedsl(p, "build/tagging_compliance_plot.dslb");
-r = system ${dsl_cli(p)} --lmcode build/tagging_compliance_plot.dslb;
-assert(r.code == 0);
+end _lmcode_
+r = run_lmcode(p);
+assert(r.ok);
 println("wrote images/tagging_compliance.png");
 println("estimated cost: $0.00");

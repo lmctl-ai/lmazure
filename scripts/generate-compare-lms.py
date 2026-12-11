@@ -70,8 +70,7 @@ if(initialized) {{
  }}
 }}
 end _lmcode_
-savedsl(p,"{base}/apply.dslb");
-let applied = system(concat(dsl_cli(p),["--lmcode","{base}/apply.dslb"]),180000);
+let applied = run_lmcode(p);
 # Cleanup is launched even when the create VM returned an error or apply returned false.
 c = _lmcode_ cli="lmcloud" install="github:lmctl-ai/lmcloud@v0.1.9";
 let dir = ${{dir}};
@@ -82,15 +81,14 @@ file_write("{base}/after-destroy.txt",remaining);
 let after = tofu.show_state(dir);
 file_write("{base}/private-after-state.json",after);
 end _lmcode_
-savedsl(c,"{base}/cleanup.dslb");
-let cleaned = system(concat(dsl_cli(c),["--lmcode","{base}/cleanup.dslb"]),180000);
+let cleaned = run_lmcode(c);
 let init_ok = file_exists("{base}/init.ok") && trim(read_file("{base}/init.ok")) == "true";
 let apply_ok = file_exists("{base}/apply.ok") && trim(read_file("{base}/apply.ok")) == "true";
 let destroy_ok = file_exists("{base}/destroy.ok") && trim(read_file("{base}/destroy.ok")) == "true";
 let state_text = file_exists("{base}/after-destroy.txt") ? trim(read_file("{base}/after-destroy.txt")) : "unknown";
 let output = file_exists("{base}/outputs.json") ? json_parse(read_file("{base}/outputs.json")) : null;
 write_file("{base}/result.json",json_stringify({{mode:mode,requested_provider:"azurerm",executed_provider:mode=="offline"?"builtin_fixture":"azurerm",admitted:true,init_ok:init_ok,apply_ok:apply_ok,destroy_ok:destroy_ok,state_addresses:state_text,outputs:output}},2));
-assert(applied.code==0 && cleaned.code==0 && init_ok && apply_ok && destroy_ok && state_text=="", "comparison lifecycle failed; private workspace retained");
+assert(applied.ok && cleaned.ok && init_ok && apply_ok && destroy_ok && state_text=="", "comparison lifecycle failed; private workspace retained");
 println("lmcloud comparison complete: {name}; mode="+mode);
 }}
 '''

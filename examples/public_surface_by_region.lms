@@ -1,14 +1,13 @@
 # Mock-only Azure metadata analysis; no cloud writes or credentials.
 mkdir("images"); mkdir("data"); mkdir("build");
-azure = _dsl_ cli="lmazure" install="github:lmctl-ai/lmazure@latest";
+azure = _lmcode_ cli="lmazure" install="github:lmctl-ai/lmazure@latest";
 let s = mock();
 let t = s.inventory("resources");
 t.csv("data/public_surface_by_region_inventory.csv");
 s.readonly_cost_report("data/public_surface_by_region_cost_evidence.json");
-end _dsl_
-savedsl(azure, "build/public_surface_by_region.dslb");
-r = system ${dsl_cli(azure)} --lmcode build/public_surface_by_region.dslb;
-assert(r.code == 0);
+end _lmcode_
+r = run_lmcode(azure);
+assert(r.ok);
 let rows = csv_parse(read_file("data/public_surface_by_region_inventory.csv"), false);
 assert(rows.len() == 25);
 let ledger = json_parse(read_file("data/public_surface_by_region_cost_evidence.json"));
@@ -30,13 +29,12 @@ let regions = ["eastus","westus2","westeurope"];
 let data = "region,public,private,unknown\n";
 for (j in range(0, 3)) { data = data + regions[j]; for (k in range(0, 3)) { data = data + "," + str(matrix[j][k]); } data = data + "\n"; }
 write_file("data/public_surface_by_region_derived.csv", data);
-p = _dsl_ cli="lmplot" install="github:lmctl-ai/lmplot@latest";
+p = _lmcode_ cli="lmplot" install="github:lmctl-ai/lmplot@latest";
 plot.png("images/public_surface_by_region.png", 900, 560);
 plot.cmd("set title 'MOCK Regional exposure metadata'; set ylabel 'Resources'; set key outside top center horizontal; set yrange [0:*]; set style data histograms; set style histogram rowstacked; set style fill solid 0.85; set boxwidth 0.7; set datafile separator ','; plot 'data/public_surface_by_region_derived.csv' every ::1 using 2:xtic(1) title 'public', '' every ::1 using 3 title 'private', '' every ::1 using 4 title 'unknown'");
 plot.close();
-end _dsl_
-savedsl(p, "build/public_surface_by_region_plot.dslb");
-r = system ${dsl_cli(p)} --lmcode build/public_surface_by_region_plot.dslb;
-assert(r.code == 0);
+end _lmcode_
+r = run_lmcode(p);
+assert(r.ok);
 println("wrote images/public_surface_by_region.png");
 println("estimated cost: $0.00");

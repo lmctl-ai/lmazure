@@ -53,7 +53,7 @@ Keep account URLs in your protected shell configuration rather than screenshots.
 
 ```lmscript
 mkdir("build");
-azurehost = _dsl_ cli="lmazure" install="github:lmctl-ai/lmazure@latest";
+azurehost = _lmcode_ cli="lmazure" install="github:lmctl-ai/lmazure@latest";
 let azure = live();
 let run = azure.begin_run("build/lmazure-user-smoke.ledger.json");
 run.cost_cap(0.05);
@@ -63,10 +63,9 @@ queue.csv("build/live-queue.csv");
 container.csv("build/live-container.csv");
 run.cleanup();
 run.cost_report("build/live-write-cost.json");
-end _dsl_
-savedsl(azurehost,"build/live-write.dslb");
-r = system ${dsl_cli(azurehost)} --lmcode build/live-write.dslb;
-assert(r.code == 0);
+end _lmcode_
+r = run_lmcode(azurehost);
+assert(r.ok);
 let cost = json_parse(read_file("build/live-write-cost.json"));
 println(getstr(cost, "estimated_cost_text"));
 ```

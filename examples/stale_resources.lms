@@ -1,14 +1,13 @@
 # Mock-only Azure stale resource review.
 mkdir("images"); mkdir("data"); mkdir("build");
-azure = _dsl_ cli="lmazure" install="github:lmctl-ai/lmazure@latest";
+azure = _lmcode_ cli="lmazure" install="github:lmctl-ai/lmazure@latest";
 let s = mock();
 let t = s.inventory("resources");
 t.csv("data/stale_resources.csv");
 s.readonly_cost_report("data/stale_resources_cost_evidence.json");
-end _dsl_
-savedsl(azure, "build/stale_resources.dslb");
-r = system ${dsl_cli(azure)} --lmcode build/stale_resources.dslb;
-assert(r.code == 0);
+end _lmcode_
+r = run_lmcode(azure);
+assert(r.ok);
 let rows = csv_parse(read_file("data/stale_resources.csv"), false);
 assert(rows[0].len() == 10);
 let cost_report = json_parse(read_file("data/stale_resources_cost_evidence.json"));
@@ -28,13 +27,12 @@ write_file("data/stale_resources_derived.csv", "age status,count\nfresh (< 30 da
 assert(fresh + stale == 24);
 assert(fresh == 18);
 assert(stale == 6);
-p = _dsl_ cli="lmplot" install="github:lmctl-ai/lmplot@latest";
+p = _lmcode_ cli="lmplot" install="github:lmctl-ai/lmplot@latest";
 plot.png("images/stale_resources.png", 900, 560);
 plot.cmd("set title 'MOCK stale resource review'; set xlabel 'Age status'; set ylabel 'Resources'; set key outside top center horizontal; set yrange [0:*]; set style data histograms; set style fill solid 0.8; set datafile separator ','; plot 'data/stale_resources_derived.csv' every ::1 using 2:xtic(1) title 'mock resources'");
 plot.close();
-end _dsl_
-savedsl(p, "build/stale_resources_plot.dslb");
-r = system ${dsl_cli(p)} --lmcode build/stale_resources_plot.dslb;
-assert(r.code == 0);
+end _lmcode_
+r = run_lmcode(p);
+assert(r.ok);
 println("wrote images/stale_resources.png");
 println("estimated cost: $0.00");

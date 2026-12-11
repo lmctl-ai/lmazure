@@ -1,6 +1,6 @@
 # Mock-only owned lifecycle: Sweep apply; no Azure calls.
 mkdir("images"); mkdir("data"); mkdir("build");
-let azure = _dsl_ cli="lmazure" install="github:lmctl-ai/lmazure@latest";
+let azure = _lmcode_ cli="lmazure" install="github:lmctl-ai/lmazure@latest";
 let s = mock();
 let run = s.begin_run("build/owned_sweep_apply.ledger.json");
 run.cost_cap(0.05);
@@ -13,10 +13,9 @@ preview.csv("data/owned_sweep_apply_sweep.csv");
 
 run.cleanup();
 run.cost_report("data/owned_sweep_apply_cost_evidence.json");
-end _dsl_
-savedsl(azure, "build/owned_sweep_apply.dslb");
-r0 = system ${dsl_cli(azure)} --lmcode build/owned_sweep_apply.dslb;
-assert(r0.code == 0);
+end _lmcode_
+r0 = run_lmcode(azure);
+assert(r0.ok);
 let cost_report = json_parse(read_file("data/owned_sweep_apply_cost_evidence.json"));
 assert(getstr(cost_report, "mode") == "fake");
 let cost_text = getstr(cost_report, "estimated_cost_text");
@@ -35,11 +34,11 @@ assert(puts+gets+deletes==request_count);
 let money = split(cost_text,"$")[1];
 let reserve = getnum(cost_report,"reserved_cost_usd");
 let outcome = "Cleanup complete";
-if(r0.code==3) { outcome="Create rejected before HTTP"; }
+if(!r0.ok) { outcome="Create rejected before HTTP"; }
 let outcome_text = outcome + "; values are read from this run ledger";
 let candidates = csv_parse(read_file("data/owned_sweep_apply_sweep.csv"),false).len()-1;
 assert(candidates==1);
-p = _dsl_ cli="lmdraw" install="github:lmctl-ai/lmdraw@latest";
+p = _lmcode_ cli="lmdraw" install="github:lmctl-ai/lmdraw@latest";
 scene.canvas(900,560,"#0f1720");
 scene.text(30.0,44.0,27.0,"Owned Sweep Apply","#f4f7fb");
 scene.text(30.0,76.0,15.0,${outcome_text},"#a9bdcd");
@@ -58,9 +57,8 @@ scene.text(630.0,288.0,15.0,"Reserved after: ${reserve}","#bcd6e8");
 scene.text(30.0,423.0,14.0,"Sweep result rows: ${candidates}; remaining owned resources: ${remaining}. No subscription scan deletion.","#a9bdcd");
 scene.text(30.0,477.0,14.0,"Fake transports only; price-table estimates have not been measured live.","#a9bdcd");
 scene.render_png("images/owned_sweep_apply.png",900,560,1);
-end _dsl_
-savedsl(p,"build/owned_sweep_apply_visual.dslb");
-r = system ${dsl_cli(p)} --lmcode build/owned_sweep_apply_visual.dslb;
-assert(r.code==0);
+end _lmcode_
+r = run_lmcode(p);
+assert(r.ok);
 println("wrote images/owned_sweep_apply.png");
 println(getstr(cost_report, "estimated_cost_text"));

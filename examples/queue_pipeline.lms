@@ -1,14 +1,13 @@
 # Mock-only Azure queue processing pipeline.
 mkdir("images"); mkdir("data"); mkdir("build");
-azure = _dsl_ cli="lmazure" install="github:lmctl-ai/lmazure@latest";
+azure = _lmcode_ cli="lmazure" install="github:lmctl-ai/lmazure@latest";
 let s = mock();
 let t = s.inventory("queues");
 t.csv("data/queue_pipeline.csv");
 s.readonly_cost_report("data/queue_pipeline_cost_evidence.json");
-end _dsl_
-savedsl(azure, "build/queue_pipeline.dslb");
-r = system ${dsl_cli(azure)} --lmcode build/queue_pipeline.dslb;
-assert(r.code == 0);
+end _lmcode_
+r = run_lmcode(azure);
+assert(r.ok);
 let rows = csv_parse(read_file("data/queue_pipeline.csv"), false);
 assert(rows[0].len() == 10);
 let cost_report = json_parse(read_file("data/queue_pipeline_cost_evidence.json"));
@@ -19,7 +18,7 @@ let metadata = get(cost_report, "metadata_inventory");
 assert(getnum(metadata, "arm_requests") == 1);
 assert(rows.len() == 2);
 let resource_count = rows.len() - 1;
-p = _dsl_ cli="lmdraw" install="github:lmctl-ai/lmdraw@latest";
+p = _lmcode_ cli="lmdraw" install="github:lmctl-ai/lmdraw@latest";
 scene.canvas(900, 560, "#0f1720");
 scene.text(36.0, 48.0, 28.0, "Queue processing pipeline", "#f4f7fb");
 scene.text(36.0, 78.0, 15.0, "Generated from a redacted mock inventory; no Azure call", "#9fb3c8");
@@ -36,9 +35,8 @@ scene.arrow(290.0, 220.0, 340.0, 220.0, "#f2c94c", 3.0);
 scene.arrow(560.0, 220.0, 610.0, 220.0, "#f2c94c", 3.0);
 scene.text(70.0, 420.0, 16.0, "Queue metadata is inspected before any message operation.", "#9fb3c8");
 scene.render_png("images/queue_pipeline.png", 900, 560, 1);
-end _dsl_
-savedsl(p, "build/queue_pipeline_draw.dslb");
-r = system ${dsl_cli(p)} --lmcode build/queue_pipeline_draw.dslb;
-assert(r.code == 0);
+end _lmcode_
+r = run_lmcode(p);
+assert(r.ok);
 println("wrote images/queue_pipeline.png");
 println("estimated cost: $0.00");

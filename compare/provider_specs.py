@@ -9,7 +9,7 @@ CURATED_TYPES=["Microsoft.Compute/virtualMachines","Microsoft.Storage/storageAcc
 OWNED=[n for n in EXAMPLES if CATALOG[n]['ledger_mode']!='readonly']
 def provider_block(name):
  s=(ROOT/'examples'/(name+'.lms')).read_text()
- return s.split('end _dsl_',1)[0]
+ return s.split('end _lmcode_',1)[0]
 def kind_for(name):
  m=re.search(r'\.inventory\("([^"]+)"\)',provider_block(name));return m[1] if m else None
 def resource_types_for(kind):

@@ -1,14 +1,13 @@
 # Mock-only Azure metadata analysis; no cloud writes or credentials.
 mkdir("images"); mkdir("data"); mkdir("build");
-azure = _dsl_ cli="lmazure" install="github:lmctl-ai/lmazure@latest";
+azure = _lmcode_ cli="lmazure" install="github:lmctl-ai/lmazure@latest";
 let s = mock();
 let t = s.inventory("resources");
 t.csv("data/resource_age_heatmap_inventory.csv");
 s.readonly_cost_report("data/resource_age_heatmap_cost_evidence.json");
-end _dsl_
-savedsl(azure, "build/resource_age_heatmap.dslb");
-r = system ${dsl_cli(azure)} --lmcode build/resource_age_heatmap.dslb;
-assert(r.code == 0);
+end _lmcode_
+r = run_lmcode(azure);
+assert(r.ok);
 let rows = csv_parse(read_file("data/resource_age_heatmap_inventory.csv"), false);
 assert(rows.len() == 25);
 let ledger = json_parse(read_file("data/resource_age_heatmap_cost_evidence.json"));
@@ -36,13 +35,12 @@ let total = 0;
 for (j in range(0, 8)) { for (k in range(0, 3)) { data = data + str(k) + "," + str(j) + "," + str(matrix[j][k]) + "\n"; total = total + matrix[j][k]; } }
 write_file("data/resource_age_heatmap_derived.csv", data);
 assert(matrix[3][0] == 960);
-p = _dsl_ cli="lmplot" install="github:lmctl-ai/lmplot@latest";
+p = _lmcode_ cli="lmplot" install="github:lmctl-ai/lmplot@latest";
 plot.png("images/resource_age_heatmap.png", 900, 560);
 plot.cmd("set title 'MOCK Oldest resource age by region'; set datafile separator ','; set key off; set xtics ('East US' 0,'West US 2' 1,'West Europe' 2); set ytics ('Compute' 0,'Storage' 1,'Network' 2,'Identity' 3,'Apps' 4,'Messaging' 5,'Observability' 6,'Other' 7); set xrange [-0.5:2.5]; set yrange [-0.5:7.5]; set lmargin 18; set palette defined (0 '#eff6ff', 0.5 '#7dd3fc', 1 '#c4b5fd'); set cblabel 'Hours; 0 = no listed record'; plot 'data/resource_age_heatmap_derived.csv' every ::1 using 1:2:3 with image, '' every ::1 using 1:2:(sprintf('%g',$3)) with labels tc rgb '#0f172a' notitle");
 plot.close();
-end _dsl_
-savedsl(p, "build/resource_age_heatmap_plot.dslb");
-r = system ${dsl_cli(p)} --lmcode build/resource_age_heatmap_plot.dslb;
-assert(r.code == 0);
+end _lmcode_
+r = run_lmcode(p);
+assert(r.ok);
 println("wrote images/resource_age_heatmap.png");
 println("estimated cost: $0.00");

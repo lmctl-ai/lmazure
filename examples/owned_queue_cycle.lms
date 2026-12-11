@@ -1,6 +1,6 @@
 # Mock-only owned queue lifecycle; no Azure write is possible in this example.
 mkdir("images"); mkdir("data"); mkdir("build");
-azure = _dsl_ cli="lmazure" install="github:lmctl-ai/lmazure@latest";
+azure = _lmcode_ cli="lmazure" install="github:lmctl-ai/lmazure@latest";
 let s = mock();
 let run = s.begin_run("build/owned_queue_cycle.ledger.json");
 run.cost_cap(0.05);
@@ -12,10 +12,9 @@ run.cleanup();
 run.cost_report("data/owned_queue_cycle_cost_evidence.json");
 let remaining = s.sweep("build/owned_queue_cycle.ledger.json", 0.0);
 remaining.csv("data/owned_queue_cycle_remaining.csv");
-end _dsl_
-savedsl(azure, "build/owned_queue_cycle.dslb");
-r = system ${dsl_cli(azure)} --lmcode build/owned_queue_cycle.dslb;
-assert(r.code == 0);
+end _lmcode_
+r = run_lmcode(azure);
+assert(r.ok);
 let created_rows = csv_parse(read_file("data/owned_queue_cycle_created.csv"), false);
 let remaining_rows = csv_parse(read_file("data/owned_queue_cycle_remaining.csv"), false);
 assert(created_rows[0].len() == 10);
@@ -26,7 +25,7 @@ let cost_report = json_parse(read_file("data/owned_queue_cycle_cost_evidence.jso
 assert(getstr(cost_report, "mode") == "fake");
 assert(getnum(cost_report, "estimated_cost_usd") == 0.0005);
 assert(getlist(cost_report, "requests").len() == 5);
-p = _dsl_ cli="lmdraw" install="github:lmctl-ai/lmdraw@latest";
+p = _lmcode_ cli="lmdraw" install="github:lmctl-ai/lmdraw@latest";
 scene.canvas(900, 560, "#0f1720");
 scene.text(36.0, 48.0, 28.0, "Owned queue lifecycle", "#f4f7fb");
 scene.text(36.0, 78.0, 15.0, "Mock ownership ledger; explicit cleanup; no Azure call", "#9fb3c8");
@@ -43,9 +42,8 @@ scene.arrow(290.0, 220.0, 340.0, 220.0, "#f2c94c", 3.0);
 scene.arrow(560.0, 220.0, 610.0, 220.0, "#f2c94c", 3.0);
 scene.text(70.0, 420.0, 16.0, "The post-cleanup sweep is empty and the ledger is gone.", "#9fb3c8");
 scene.render_png("images/owned_queue_cycle.png", 900, 560, 1);
-end _dsl_
-savedsl(p, "build/owned_queue_cycle_draw.dslb");
-r = system ${dsl_cli(p)} --lmcode build/owned_queue_cycle_draw.dslb;
-assert(r.code == 0);
+end _lmcode_
+r = run_lmcode(p);
+assert(r.ok);
 println("wrote images/owned_queue_cycle.png");
 println(getstr(cost_report, "estimated_cost_text"));

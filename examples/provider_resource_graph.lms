@@ -1,14 +1,13 @@
 # Mock-only Azure metadata analysis; no cloud writes or credentials.
 mkdir("images"); mkdir("data"); mkdir("build");
-azure = _dsl_ cli="lmazure" install="github:lmctl-ai/lmazure@latest";
+azure = _lmcode_ cli="lmazure" install="github:lmctl-ai/lmazure@latest";
 let s = mock();
 let t = s.inventory("resources");
 t.csv("data/provider_resource_graph_inventory.csv");
 s.readonly_cost_report("data/provider_resource_graph_cost_evidence.json");
-end _dsl_
-savedsl(azure, "build/provider_resource_graph.dslb");
-r = system ${dsl_cli(azure)} --lmcode build/provider_resource_graph.dslb;
-assert(r.code == 0);
+end _lmcode_
+r = run_lmcode(azure);
+assert(r.ok);
 let rows = csv_parse(read_file("data/provider_resource_graph_inventory.csv"), false);
 assert(rows.len() == 25);
 let ledger = json_parse(read_file("data/provider_resource_graph_cost_evidence.json"));
@@ -25,7 +24,7 @@ for (i in range(1,rows.len())) {
 }
 assert(network == 5 && storage == 3 && identity == 2 && other == 14);
 write_file("data/provider_resource_graph_derived.csv","provider,count\nnetwork,"+str(network)+"\nstorage,"+str(storage)+"\nidentity,"+str(identity)+"\nother,"+str(other)+"\n");
-p = _dsl_ cli="lmdraw" install="github:lmctl-ai/lmdraw@latest";
+p = _lmcode_ cli="lmdraw" install="github:lmctl-ai/lmdraw@latest";
 scene.canvas(900,560,"#0f1720");
 scene.text(30.0,45.0,27.0,"Provider containment graph","#f4f7fb");
 scene.text(30.0,76.0,14.0,"Derived from mock ARM inventory; no cloud mutation","#a9bdcd");
@@ -49,9 +48,8 @@ scene.text(686.0,322.0,18.0,"Other: ${other}","#f4f7fb");
 scene.text(686.0,362.0,15.0,"Remaining providers","#bcd6e8");
 scene.text(30.0,480.0,14.0,"Edges show inventory grouping only; no network or application dependency is inferred.","#a9bdcd");
 scene.render_png("images/provider_resource_graph.png",900,560,1);
-end _dsl_
-savedsl(p,"build/provider_resource_graph_draw.dslb");
-r = system ${dsl_cli(p)} --lmcode build/provider_resource_graph_draw.dslb;
-assert(r.code == 0);
+end _lmcode_
+r = run_lmcode(p);
+assert(r.ok);
 println("wrote images/provider_resource_graph.png");
 println("estimated cost: $0.00");
