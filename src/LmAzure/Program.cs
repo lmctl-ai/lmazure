@@ -66,7 +66,7 @@ public static class EntryPoint
             if(dry)
             {
                 var files=paths.Select(Path.GetFullPath).ToArray();
-                var parts=string.Join(",",files.Select((f,i)=>"{\"index\":"+i+",\"file\":"+System.Text.Json.JsonSerializer.Serialize(f)+"}"));
+                var parts=string.Join(",",files.Select((f,i)=>"{\"index\":"+i+",\"file\":"+"\""+System.Text.Json.JsonEncodedText.Encode(f)+"\""+"}"));
                 results=InvocationResults.FromMetadata("{\"version\":1,\"mode\":\""+(files.Length>1?"builder":"single")+"\",\"dry\":true,\"parts\":["+parts+"]}",files);
             }
             else results=InvocationResults.FromCommand(paths);
