@@ -67,9 +67,11 @@ if compiler:
             with tempfile.TemporaryDirectory(prefix="lmazure-gallery-") as scratch:
                 result = subprocess.run(
                     [compiler_path, str(local_examples[name])], cwd=scratch, env=env,
-                    check=True, capture_output=True, text=True,
+                    check=False, capture_output=True, text=True,
                     timeout=int(os.environ.get("LMAZURE_EXAMPLE_TIMEOUT", "120")),
                 )
+                if result.returncode != 0:
+                    raise SystemExit(f"example failed: {name} (exit {result.returncode})\nSTDOUT:\n{result.stdout[-3000:]}\nSTDERR:\n{result.stderr[-3000:]}")
                 output_lines = [line.strip() for line in result.stdout.splitlines() if line.strip()]
                 expected = entry["cost_output"]
                 if output_lines[-1:] != [expected]:

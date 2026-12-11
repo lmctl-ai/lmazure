@@ -29,7 +29,7 @@ public static class EntryPoint
                 return 0;
             }
             if (args is ["--lmcode-schema"] or ["--lmcode-schema", "--json"]) { Console.OpenStandardOutput().Write(Host.Schema); return 0; }
-            if (args is ["--lmcode-signatures"]) { Console.WriteLine(string.Join('\n',Host.CreateRegistry().HostSignatures())); return 0; }
+            if (args is ["--lmcode-signatures"]) { Console.Out.Write(string.Join('\n',Host.CreateRegistry().HostSignatures())+"\n"); return 0; }
             if (args is ["--self-test"])
             {
                 int checks;
