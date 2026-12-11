@@ -14,11 +14,15 @@ compiler=os.environ.get('LMAZURE_LMSCRIPT') or shutil.which('lmscript')
 assert compiler,'lmscript compiler required'
 env={**os.environ,'LMAZURE_LIVE':'0','LMAZURE_ALLOW_WRITES':'0','PATH':str(Path(binary).parent)+os.pathsep+os.environ['PATH']}
 checks=0
+# run_lmcode only hands a program to a host; this stand-in host keeps the bytecode for the later timed runs.
+SAVE_HOST='import shutil,sys\nshutil.copyfile(sys.argv[1],sys.argv[2])\nsys.stdout.buffer.write(b"LMCODE_RETURN_BEGIN\\n{\\"ok\\":true,\\"result\\":null}\\nLMCODE_RETURN_END\\n")\n'
 with tempfile.TemporaryDirectory(prefix='lmazure-dsl-') as directory:
     d=Path(directory)
     def compile_case(name,body):
         path=d/(name+'.lms')
-        path.write_text('p = _dsl_ cli="lmazure";\n'+body+'\nend _dsl_\nsavedsl(p,"'+name+'.dslb");\n')
+        keeper=d/'keep-bytecode.py'; keeper.write_text(SAVE_HOST)
+        KEEP='"'+Path(sys.executable).as_posix()+'" "'+keeper.as_posix()+'" $DSLFILE "'+(d/(name+'.dslb')).as_posix()+'"'
+        path.write_text('p = _lmcode_ cli="lmazure";\n'+body+'\nend _lmcode_\nkept = run_lmcode(p, {command: '+json.dumps(KEEP)+'});\nassert(kept.ok);\n')
         result=subprocess.run([compiler,str(path)],cwd=d,env=env,capture_output=True,text=True,timeout=90)
         assert result.returncode==0,(name,result.stdout,result.stderr)
         return d/(name+'.dslb')

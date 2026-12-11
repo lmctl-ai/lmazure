@@ -1,14 +1,13 @@
 # Mock-only Azure regional resource footprint.
 mkdir("images"); mkdir("data"); mkdir("build");
-azure = _dsl_ cli="lmazure" install="github:lmctl-ai/lmazure@latest";
+azure = _lmcode_ cli="lmazure" install="github:lmctl-ai/lmazure@latest";
 let s = mock();
 let t = s.inventory("resources");
 t.csv("data/regional_footprint.csv");
 s.readonly_cost_report("data/regional_footprint_cost_evidence.json");
-end _dsl_
-savedsl(azure, "build/regional_footprint.dslb");
-r = system ${dsl_cli(azure)} --lmcode build/regional_footprint.dslb;
-assert(r.code == 0);
+end _lmcode_
+r = run_lmcode(azure);
+assert(r.ok);
 let rows = csv_parse(read_file("data/regional_footprint.csv"), false);
 assert(rows[0].len() == 10);
 let cost_report = json_parse(read_file("data/regional_footprint_cost_evidence.json"));
@@ -30,13 +29,12 @@ write_file("data/regional_footprint_derived.csv", "region,count\neastus," + str(
 assert(eastus == 8);
 assert(westus2 == 8);
 assert(westeurope == 8);
-p = _dsl_ cli="lmplot" install="github:lmctl-ai/lmplot@latest";
+p = _lmcode_ cli="lmplot" install="github:lmctl-ai/lmplot@latest";
 plot.png("images/regional_footprint.png", 900, 560);
 plot.cmd("set title 'MOCK regional resource footprint'; set xlabel 'Region'; set ylabel 'Resources'; set key outside top center horizontal; set yrange [0:*]; set style data histograms; set style fill solid 0.8; set datafile separator ','; plot 'data/regional_footprint_derived.csv' every ::1 using 2:xtic(1) title 'mock resources'");
 plot.close();
-end _dsl_
-savedsl(p, "build/regional_footprint_plot.dslb");
-r = system ${dsl_cli(p)} --lmcode build/regional_footprint_plot.dslb;
-assert(r.code == 0);
+end _lmcode_
+r = run_lmcode(p);
+assert(r.ok);
 println("wrote images/regional_footprint.png");
 println("estimated cost: $0.00");
