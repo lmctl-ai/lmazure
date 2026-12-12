@@ -7,3 +7,10 @@ build/test commands (`bash test.sh`, `bash test-go.sh`), release flow and curren
 Rules: never commit secrets or Azure subscription data; all tests use fakes; keep
 `csharp-sdk.lock` compatible with `src/LmAzure/Program.cs` (see durable-memory/02-sdk-and-legal.md);
 update durable-memory notes when behaviour or pins change.
+
+## Relationships
+
+```repo-map
+repo: lmctl-ai/lmazure
+depends_on: lmctl-ai/lmcloud, lmctl-ai/lmcode-go, lmctl-ai/lmcode-csharp
+```
